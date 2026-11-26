@@ -368,6 +368,18 @@ func (s *Server) handleDescriptor(w http.ResponseWriter, _ *http.Request) {
 					{Value: "huggingface", Label: "Hugging Face"},
 				},
 			},
+			{
+				ID:          "precision",
+				Label:       "量化精度",
+				Type:        "select",
+				Default:     config.DefaultThorPrecision,
+				Fixed:       false,
+				Description: "仅 AGX Thor 支持切换：NVFP4（默认）全量化稠密层与尾部 MoE，速度大幅提升且权重省 5.8 GB；BF16 保持稠密层无损",
+				Options: []ParameterOptionDescriptor{
+					{Value: config.PrecisionNVFP4, Label: "NVFP4（默认 · 极速）"},
+					{Value: config.PrecisionBF16, Label: "BF16（无损稠密层）"},
+				},
+			},
 		},
 		SupportedDevices: []string{"AGX Orin 64GB (JetPack 6)", "AGX Orin 64GB (JetPack 7)", "AGX Thor (T5000 / Dev / T4000)"},
 		Capabilities: map[string]bool{
@@ -451,6 +463,18 @@ func (s *Server) handleDescriptor(w http.ResponseWriter, _ *http.Request) {
 						Step:        config.ContextLengthStep,
 						Fixed:       false,
 						Description: "AGX Thor 默认 1M（1048576 tokens），支持 16K–1M 按 1024 步长调整",
+					},
+					{
+						ID:          "precision",
+						Label:       "量化精度",
+						Type:        "select",
+						Default:     config.DefaultThorPrecision,
+						Fixed:       false,
+						Description: "NVFP4（默认）全量化稠密层与尾部 MoE，单流提速约 24%、8 并发提速约 37% 且权重省 5.8 GB；BF16 保持稠密层无损",
+						Options: []ParameterOptionDescriptor{
+							{Value: config.PrecisionNVFP4, Label: "NVFP4（默认 · 极速）"},
+							{Value: config.PrecisionBF16, Label: "BF16（无损稠密层）"},
+						},
 					},
 					{
 						ID:      "modelProvider",
@@ -708,6 +732,9 @@ func (s *Server) handleRequirements(w http.ResponseWriter, r *http.Request) {
 		"insufficientMemory":      false,
 		"insufficientDisk":        false,
 	}
+	if target == config.TargetThor {
+		resp["precision"] = effectiveThorPrecision(settings)
+	}
 
 	if rt, ok := s.manifests.Runtimes.Targets[target]; ok {
 		imageReady := false
@@ -956,6 +983,10 @@ func (s *Server) handleDeployments(w http.ResponseWriter, r *http.Request) {
 				s.records[id] = rec
 			}
 			now := time.Now().UTC()
+			recParams := map[string]any{"contextLength": item.contextLen, "modelProvider": settings.ModelProvider}
+			if item.target == config.TargetThor {
+				recParams["precision"] = effectiveThorPrecision(settings)
+			}
 			*rec = DeploymentRecord{
 				ID:                   rec.ID,
 				ModelName:            config.PublicServiceName,
@@ -971,7 +1002,7 @@ func (s *Server) handleDeployments(w http.ResponseWriter, r *http.Request) {
 				Concurrency:          config.MaxConcurrency,
 				ContextLength:        item.contextLen,
 				ModelProvider:        settings.ModelProvider,
-				Parameters:           map[string]any{"contextLength": item.contextLen, "modelProvider": settings.ModelProvider},
+				Parameters:           recParams,
 				EstimatedMemoryBytes: item.assessment.Budget.RequiredBytes,
 				RemainingMemoryBytes: maxInt64(0, item.assessment.ProjectedAvailableBytes-item.assessment.Budget.RequiredBytes),
 				MaxConcurrency:       config.MaxConcurrency,
@@ -1274,7 +1305,11 @@ func (s *Server) handleRetryDeployment(w http.ResponseWriter, r *http.Request, i
 	rec.RuntimeProfile = target
 	rec.ContextLength = settings.ContextLength
 	rec.ModelProvider = settings.ModelProvider
-	rec.Parameters = map[string]any{"contextLength": settings.ContextLength, "modelProvider": settings.ModelProvider}
+	retryParams := map[string]any{"contextLength": settings.ContextLength, "modelProvider": settings.ModelProvider}
+	if target == config.TargetThor {
+		retryParams["precision"] = effectiveThorPrecision(settings)
+	}
+	rec.Parameters = retryParams
 	rec.Status = "queued"
 	rec.Stage = "queued"
 	rec.Message = "重试部署（保留已下载与断点文件）"

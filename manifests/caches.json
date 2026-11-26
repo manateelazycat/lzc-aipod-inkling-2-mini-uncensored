@@ -25,6 +25,30 @@
         }
       }
     },
+    "thor-1048576-nvfp4": {
+      "target": "thor",
+      "precision": "nvfp4",
+      "name": "inkling-2-mini-uncensored-thor-nvfp4-cache-0.3.0.tar.gz",
+      "size": 16596488,
+      "sha256": "a115323ef278171c46f70dcae5e01338b5f92e7e464148a20183d324e659294b",
+      "fingerprint": "a5a33e5daf085f41d92f51e8411d064991655241d5c86be8ffc2abead9b553f9",
+      "runtimeImageSha256": "3ee9dfec405b70da918d7c437741e15cc02d2894d9efae9bb862384fa399147a",
+      "layoutVersion": 1,
+      "contextLength": 1048576,
+      "maxNumSeqs": 8,
+      "sources": {
+        "huggingface": {
+          "repository": "manateelazycat/Inkling-2-Mini-Uncensored-Runtime",
+          "revision": "e9e06b293ed9c4e32d4b3c69d79559fb90621b1c",
+          "path": "thor/inkling-2-mini-uncensored-thor-nvfp4-cache-0.3.0.tar.gz"
+        },
+        "modelscope": {
+          "repository": "manateelazycat/Inkling-2-Mini-Runtime",
+          "revision": "12cff436abd5d3467c96479036b0960c1b4b6d26",
+          "path": "thor/inkling-2-mini-thor-nvfp4-cache-0.3.0.tar.gz"
+        }
+      }
+    },
     "orin-jp7-262144": {
       "target": "orin-jp7",
       "name": "inkling-2-mini-uncensored-orin-jp7-cache-0.2.0.tar.gz",

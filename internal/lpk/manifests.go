@@ -109,6 +109,7 @@ type RuntimeManifestDoc struct {
 
 type RuntimeCacheEntry struct {
 	Target             string                    `json:"target"`
+	Precision          string                    `json:"precision,omitempty"`
 	Name               string                    `json:"name"`
 	Size               int64                     `json:"size"`
 	SHA256             string                    `json:"sha256"`
@@ -319,9 +320,27 @@ func (m *LoadedManifests) RuntimeImageArtifactForTarget(target, provider string)
 	}, nil
 }
 
-func (m *LoadedManifests) MatchingWarmCache(target, provider string, rt RuntimeTargetManifest, contextLength int) (*RuntimeCacheEntry, *ArtifactFile, error) {
+func (m *LoadedManifests) MatchingWarmCache(target, provider string, rt RuntimeTargetManifest, contextLength int, precision string) (*RuntimeCacheEntry, *ArtifactFile, error) {
+	wantPrec := ""
+	if target == config.TargetThor {
+		wantPrec = strings.ToLower(strings.TrimSpace(precision))
+		if wantPrec == "" {
+			wantPrec = config.DefaultThorPrecision
+		}
+	}
 	for _, entry := range m.Caches.Caches {
 		if entry.Target != target || entry.ContextLength != contextLength || entry.MaxNumSeqs != config.MaxConcurrency {
+			continue
+		}
+		if target == config.TargetThor {
+			entryPrec := strings.ToLower(strings.TrimSpace(entry.Precision))
+			if entryPrec == "" {
+				entryPrec = config.PrecisionBF16
+			}
+			if entryPrec != wantPrec {
+				continue
+			}
+		} else if strings.TrimSpace(entry.Precision) != "" {
 			continue
 		}
 		if entry.LayoutVersion != 1 || !strings.EqualFold(entry.RuntimeImageSHA256, rt.RuntimeImageSHA256) {

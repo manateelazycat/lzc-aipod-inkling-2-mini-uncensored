@@ -9,8 +9,8 @@ locales:
     brief: AGX Thor（1M 默认上下文 / SGLang + DFlash2）与 AGX Orin 64GB（256K 默认上下文 / vLLM + DSpark）原生加速推理模型
     description: |
       Inkling 2 Mini 未审查版是面向懒猫 AI 算力舱深度优化的混合 MoE + 滑动窗口注意力大语言模型，原生支持推理思考链、工具调用、结构化 JSON 输出与多模态理解：
-      - AGX Thor（T5000 / sm_110a）：默认自动启用 1M（1,048,576）超长上下文，搭载 SGLang + DFlash2 投机解码与 KV12S 紧凑全局缓存；单流代码 87.8 TPS、单流散文 74.7 TPS、8 并发 319.4 TPS，64K 冷预填充 5,484 TPS，首字响应 135 ms
-      - AGX Orin 64GB（JetPack 7 / sm_87）：默认自动启用 256K（262,144）上下文，搭载深度瘦身（-64%）vLLM + DSpark 运行时，单流解码 35.1 TPS，支持视觉多模态与长上下文检索
+      - AGX Thor（T5000 / sm_110a）：支持 NVFP4（默认极速全量化）与 BF16（无损稠密层）部署时自由切换，默认 1M（1,048,576）超长上下文，搭载 SGLang + DFlash2 投机解码与 KV12S 紧凑全局缓存；NVFP4 实测单流 99.5 TPS（代码 112.3，峰值 140.7）、8 并发 437.9 TPS（代码 312.4）、8K/32K/64K/128K 冷预填充 6,710/6,245/5,870/5,047 TPS，首字响应 113 ms，权重仅 17.74 GB
+      - AGX Orin 64GB（JetPack 7 / sm_87）：默认自动启用 256K（262,144）上下文，搭载深度瘦身（-64%）vLLM + DSpark 运行时，单流解码 34.6 TPS（代码 38.4）、8 并发 110.2 TPS，支持视觉多模态与长上下文检索
       - 深度集成 AI Pod 模型广场一键部署、OpenAI 兼容 API、Pi Agent 配置与 /metrics Token 统计
     keywords: Inkling,AI Pod,AGX Thor,AGX Orin,SGLang,vLLM,1M,大模型
     source: https://huggingface.co/OpenUncensored/Inkling-2-Mini-Uncensored
@@ -31,8 +31,8 @@ locales:
     brief: Native accelerated LLM for AGX Thor (1M default context / SGLang + DFlash2) and AGX Orin 64GB (256K default context / vLLM + DSpark)
     description: |
       Inkling 2 Mini Uncensored is a hybrid MoE + sliding-window attention LLM deeply optimized for LazyCat AI Pod with reasoning, tool calling, structured JSON output, and multimodal understanding:
-      - AGX Thor (T5000 / sm_110a): Automatic 1M (1,048,576) default context powered by SGLang + DFlash2 speculative decoding and KV12S packed global cache; 87.8 TPS code C=1, 74.7 TPS prose C=1, 319.4 TPS at C=8, 5,484 TPS 64K cold prefill, 135 ms TTFT
-      - AGX Orin 64GB (JetPack 7 / sm_87): Automatic 256K (262,144) default context with deep-slimmed (-64%) vLLM + DSpark runtime delivering 35.1 TPS single-stream decode
+      - AGX Thor (T5000 / sm_110a): Selectable NVFP4 (default ultra-fast full quantization) or BF16 (lossless dense) at deploy time with automatic 1M (1,048,576) default context, SGLang + DFlash2 speculative decoding, and KV12S packed global cache; NVFP4 delivers 99.5 TPS C=1 (112.3 code, 140.7 peak), 437.9 TPS at C=8 (312.4 code), 6,710/6,245/5,870/5,047 TPS 8K/32K/64K/128K cold prefill, 113 ms TTFT, and 17.74 GB weights
+      - AGX Orin 64GB (JetPack 7 / sm_87): Automatic 256K (262,144) default context with deep-slimmed (-64%) vLLM + DSpark runtime delivering 34.6 TPS C=1 (38.4 code) and 110.2 TPS at C=8
       - Seamless AI Pod Model Plaza deployment, OpenAI-compatible API, Pi Agent config, and /metrics token statistics
     keywords: Inkling,AI Pod,AGX Thor,AGX Orin,SGLang,vLLM,1M,LLM
     source: https://huggingface.co/OpenUncensored/Inkling-2-Mini-Uncensored

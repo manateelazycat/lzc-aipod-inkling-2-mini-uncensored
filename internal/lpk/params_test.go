@@ -18,6 +18,8 @@ func TestParameterContractEnforcement(t *testing.T) {
 		"/api/v1/deployments/requirements?serialNumber=sn-1",
 		"/api/v1/deployments/requirements?serialNumber=sn-1&contextLength=131072&modelProvider=modelscope",
 		"/api/v1/deployments/requirements?serialNumber=sn-1&contextLength=32768&modelProvider=huggingface",
+		"/api/v1/deployments/requirements?serialNumber=sn-1&precision=nvfp4",
+		"/api/v1/deployments/requirements?serialNumber=sn-1&precision=bf16",
 	} {
 		req := httptest.NewRequest(http.MethodGet, query, nil)
 		req.Header.Set("X-HC-User-ID", "u1")
@@ -33,6 +35,7 @@ func TestParameterContractEnforcement(t *testing.T) {
 		"/api/v1/deployments/requirements?serialNumber=sn-1&contextLength=131073",
 		"/api/v1/deployments/requirements?serialNumber=sn-1&contextLength=262144&maxModelLen=131072",
 		"/api/v1/deployments/requirements?serialNumber=sn-1&modelProvider=cdn",
+		"/api/v1/deployments/requirements?serialNumber=sn-1&precision=fp8",
 		"/api/v1/deployments/requirements?serialNumber=sn-1&concurrency=2",
 		"/api/v1/deployments/requirements?serialNumber=sn-1&unknownParam=1",
 	} {
@@ -52,6 +55,8 @@ func TestParameterContractEnforcement(t *testing.T) {
 		`{"serialNumber":"sn-1","parameters":{"contextLength":131072.5}}`,
 		`{"serialNumber":"sn-1","parameters":{"contextLength":2097152}}`,
 		`{"serialNumber":"sn-1","parameters":{"modelProvider":"registry"}}`,
+		`{"serialNumber":"sn-1","parameters":{"precision":"int4"}}`,
+		`{"serialNumber":"sn-1","precision":"nvfp4","parameters":{"precision":"bf16"}}`,
 		`{"serialNumber":"sn-1","mode":"turbo"}`,
 	}
 	for _, body := range badPayloads {
@@ -73,7 +78,14 @@ func TestParameterContractEnforcement(t *testing.T) {
 			"modelProvider": "huggingface",
 		},
 	})
-	if err != nil || s.ContextLength != config.MaxContextLength || s.ModelProvider != "huggingface" || s.Concurrency != config.MaxConcurrency {
+	if err != nil || s.ContextLength != config.MaxContextLength || s.ModelProvider != "huggingface" || s.Concurrency != config.MaxConcurrency || s.Precision != config.DefaultThorPrecision {
 		t.Fatalf("unexpected normalized settings: %+v, err=%v", s, err)
+	}
+
+	sBF16, err := NormalizeDeployRequest(deployRequest{
+		Parameters: map[string]any{"precision": "bf16"},
+	})
+	if err != nil || sBF16.Precision != config.PrecisionBF16 || !sBF16.PrecisionExplicit {
+		t.Fatalf("expected explicit bf16 precision, got %+v err=%v", sBF16, err)
 	}
 }

@@ -2,7 +2,7 @@ package config
 
 const (
 	PackageID            = "cloud.lazycat.aipod.inkling-2-mini-uncensored"
-	Version              = "0.2.0"
+	Version              = "0.3.0"
 	PublicServiceName    = "Inkling 2 Mini Uncensored"
 	PublicModelID        = "inkling-2-mini-uncensored"
 	DefaultServiceName   = "inkling-2-mini-uncensored"
@@ -19,6 +19,10 @@ const (
 
 	EngineSGLang = "sglang"
 	EngineVLLM   = "vllm"
+
+	PrecisionNVFP4       = "nvfp4"
+	PrecisionBF16        = "bf16"
+	DefaultThorPrecision = PrecisionNVFP4
 
 	MinContextLength         = 16384
 	MaxContextLength         = 1048576

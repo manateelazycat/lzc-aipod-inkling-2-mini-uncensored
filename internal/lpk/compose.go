@@ -12,6 +12,13 @@ import (
 	"inkling2-mini-deployer/internal/config"
 )
 
+func effectiveThorPrecision(settings deploymentSettings) string {
+	if strings.EqualFold(strings.TrimSpace(settings.Precision), config.PrecisionBF16) {
+		return config.PrecisionBF16
+	}
+	return config.DefaultThorPrecision
+}
+
 func BuildCacheDirectoryName(target string, rt RuntimeTargetManifest, matchedCache *RuntimeCacheEntry, settings deploymentSettings) string {
 	if matchedCache != nil && validSHA256Hex(matchedCache.Fingerprint) {
 		return strings.ToLower(matchedCache.Fingerprint)
@@ -21,6 +28,9 @@ func BuildCacheDirectoryName(target string, rt RuntimeTargetManifest, matchedCac
 		idPrefix = strings.ToLower(rt.RuntimeImageSHA256[:12])
 	} else if len(rt.SHA256) >= 12 {
 		idPrefix = strings.ToLower(rt.SHA256[:12])
+	}
+	if target == config.TargetThor {
+		return fmt.Sprintf("cold-%s-%s-%s-%d-%d", target, effectiveThorPrecision(settings), idPrefix, settings.ContextLength, settings.Concurrency)
 	}
 	return fmt.Sprintf("cold-%s-%s-%d-%d", target, idPrefix, settings.ContextLength, settings.Concurrency)
 }
@@ -98,6 +108,8 @@ func BuildInferenceCompose(target string, rt RuntimeTargetManifest, groups []Mod
 	cmdJSON, _ := json.Marshal(args)
 	fmt.Fprintf(&out, "    entrypoint: %s\n", cmdJSON)
 
+	useThorNVFP4 := target == config.TargetThor && effectiveThorPrecision(settings) == config.PrecisionNVFP4
+
 	out.WriteString("    volumes:\n")
 	for _, g := range groups {
 		targetPath := g.MountTarget
@@ -106,6 +118,10 @@ func BuildInferenceCompose(target string, rt RuntimeTargetManifest, groups []Mod
 		}
 		mountSpec, _ := json.Marshal(filepath.Join(modelRoot, g.Role) + ":" + targetPath + ":ro")
 		fmt.Fprintf(&out, "      - %s\n", mountSpec)
+	}
+	if useThorNVFP4 {
+		pluginMount, _ := json.Marshal(filepath.Join(modelRoot, "plugin") + ":/opt/inkling-plugin:ro")
+		fmt.Fprintf(&out, "      - %s\n", pluginMount)
 	}
 	fmt.Fprintf(&out, "      - ${LZC_AGENT_CACHE_DIR}/%s/cache:/root/.cache\n", cacheDir)
 	fmt.Fprintf(&out, "      - ${LZC_AGENT_CACHE_DIR}/%s/triton:/root/.triton\n", cacheDir)
@@ -119,6 +135,24 @@ func BuildInferenceCompose(target string, rt RuntimeTargetManifest, groups []Mod
 		}
 	}
 
+	extraEnv := make(map[string]string, len(lp.ExtraEnv)+8)
+	for k, v := range lp.ExtraEnv {
+		extraEnv[k] = v
+	}
+	if useThorNVFP4 {
+		extraEnv["PYTHONPATH"] = "/opt/inkling-plugin:/opt/inkling-overlay"
+		extraEnv["INKLING_THOR_PRECISION"] = config.PrecisionNVFP4
+		extraEnv["INKLING_KERNELS"] = "moe_tiles"
+		extraEnv["INKLING_PICO12"] = "0"
+		extraEnv["INKLING_WIDE"] = "0"
+		extraEnv["INKLING_CERT_HEAD"] = "0"
+		extraEnv["INKLING_CERT_WIDE"] = "0"
+		extraEnv["INKLING_PREFILL"] = "bias_layout,quant_once,partial_bf16"
+		delete(extraEnv, "INKLING_PREFILL_QKVR_OUT")
+		delete(extraEnv, "INKLING_WIDE_SCOPE")
+		delete(extraEnv, "INKLING_CERT_WIDE_STATS")
+	}
+
 	out.WriteString("    environment:\n")
 	fmt.Fprintf(&out, "      AIPOD_METRICS_PORT: %q\n", strconv.Itoa(config.DefaultAPIPort))
 	fmt.Fprintf(&out, "      PORT: %q\n", strconv.Itoa(config.DefaultAPIPort))
@@ -130,7 +164,7 @@ func BuildInferenceCompose(target string, rt RuntimeTargetManifest, groups []Mod
 	out.WriteString("      TORCHINDUCTOR_CACHE_DIR: /root/.cache/torch\n")
 	out.WriteString("      VLLM_CACHE_ROOT: /root/.cache/vllm\n")
 	out.WriteString("      VLLM_NO_USAGE_STATS: \"1\"\n")
-	if _, ok := lp.ExtraEnv["OMP_NUM_THREADS"]; !ok {
+	if _, ok := extraEnv["OMP_NUM_THREADS"]; !ok {
 		out.WriteString("      OMP_NUM_THREADS: \"8\"\n")
 	}
 	if lp.MountHostPtxas {
@@ -141,14 +175,14 @@ func BuildInferenceCompose(target string, rt RuntimeTargetManifest, groups []Mod
 			out.WriteString("      TRITON_PTXAS_BLACKWELL_PATH: /usr/local/cuda/bin/ptxas\n")
 		}
 	}
-	if len(lp.ExtraEnv) > 0 {
-		keys := make([]string, 0, len(lp.ExtraEnv))
-		for k := range lp.ExtraEnv {
+	if len(extraEnv) > 0 {
+		keys := make([]string, 0, len(extraEnv))
+		for k := range extraEnv {
 			keys = append(keys, k)
 		}
 		sort.Strings(keys)
 		for _, k := range keys {
-			fmt.Fprintf(&out, "      %s: %q\n", k, lp.ExtraEnv[k])
+			fmt.Fprintf(&out, "      %s: %q\n", k, extraEnv[k])
 		}
 	}
 

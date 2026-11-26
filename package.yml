@@ -1,17 +1,17 @@
 package: cloud.lazycat.aipod.inkling-2-mini-uncensored
-version: 0.2.0
+version: 0.3.0
 name: Inkling 2 Mini Uncensored
-description: Inkling-2-Mini-Uncensored 多模态循环混合专家大模型，Thor 采用 SGLang + DFlash2 + SM110a 深度优化（默认 1M 上下文），Orin 采用 SM87 深度优化
+description: Inkling-2-Mini-Uncensored 多模态循环混合专家大模型，Thor 支持 NVFP4（默认极速）/BF16 双精度选择与 1M 上下文，Orin 采用 SM87 深度优化
 author: AI Pod
 license: https://www.apache.org/licenses/LICENSE-2.0
 homepage: https://huggingface.co/OpenUncensored/Inkling-2-Mini-Uncensored
 locales:
   zh:
     name: Inkling 2 Mini Uncensored
-    description: Inkling-2-Mini-Uncensored 图文多模态循环 MoE 大模型（Thor SGLang+DFlash2 默认 1M 上下文 + Orin SM87 硬件最大化优化）
+    description: Inkling-2-Mini-Uncensored 图文多模态循环 MoE 大模型（Thor 默认 NVFP4 极速全量化/可选 BF16，1M 上下文 + Orin SM87 深度优化）
   en:
     name: Inkling 2 Mini Uncensored
-    description: Inkling-2-Mini-Uncensored multimodal looped-MoE LLM (Thor SGLang+DFlash2 1M default context + Orin SM87 hardware-maximized)
+    description: Inkling-2-Mini-Uncensored multimodal looped-MoE LLM (Thor default NVFP4 full-quant / optional BF16, 1M context + Orin SM87 optimized)
 permissions:
   required:
     - net.internet

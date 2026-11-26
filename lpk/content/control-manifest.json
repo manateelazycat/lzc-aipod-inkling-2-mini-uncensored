@@ -2,11 +2,11 @@
   "schema": "model-host.control-manifest.v1",
   "status": "released",
   "package": "cloud.lazycat.aipod.inkling-2-mini-uncensored",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "binaryName": "inkling2-mini-lpk",
-  "binarySha256": "87f4d52d01ab233bd8602acaebd02d77aacf6d653a24c597d5061405e34c1d42",
-  "size": 3064171,
-  "sha256": "7e2ffa7e77dce2a6f70455958b686ab18ba6f4192dfd8dd50eae0b5fb58498e8",
-  "modelscopeUrl": "https://modelscope.cn/models/manateelazycat/Inkling-2-Mini-Runtime/resolve/549782f2704c1be26b9306e805edc0d74858d788/control/0.2.0/7e2ffa7e77dce2a6f70455958b686ab18ba6f4192dfd8dd50eae0b5fb58498e8/inkling2-mini-lpk-amd64-control.tar.gz",
-  "huggingfaceUrl": "https://huggingface.co/manateelazycat/Inkling-2-Mini-Uncensored-Runtime/resolve/b67181b40f281c654e0967cfe007fd1674b4412a/control/0.2.0/7e2ffa7e77dce2a6f70455958b686ab18ba6f4192dfd8dd50eae0b5fb58498e8/inkling2-mini-lpk-amd64-control.tar.gz"
+  "binarySha256": "41e8a642a29a13d0e9ba831446dda82e9b04c135a937382f8acda674b34fe0ed",
+  "size": 3082507,
+  "sha256": "a19387926cc2133e81240877d0dd19fe1030141d6b97f98674d31ceb70b74f4f",
+  "modelscopeUrl": "https://modelscope.cn/models/manateelazycat/Inkling-2-Mini-Runtime/resolve/1a115ecc6e5ca1fb78448eeff1a7f0babddb29e0/control/0.3.0/a19387926cc2133e81240877d0dd19fe1030141d6b97f98674d31ceb70b74f4f/inkling2-mini-lpk-amd64-control.tar.gz",
+  "huggingfaceUrl": "https://huggingface.co/manateelazycat/Inkling-2-Mini-Uncensored-Runtime/resolve/8ed9ac3b3db49a0a6053c24cec115203b1a7cf6e/control/0.3.0/a19387926cc2133e81240877d0dd19fe1030141d6b97f98674d31ceb70b74f4f/inkling2-mini-lpk-amd64-control.tar.gz"
 }

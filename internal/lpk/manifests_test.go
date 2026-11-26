@@ -71,7 +71,8 @@ func TestMultiEngineComposeGenerationAndSanitization(t *testing.T) {
 		{Role: "model", MountTarget: "/model"},
 		{Role: "draft", MountTarget: "/draft"},
 	}
-	settings := deploymentSettings{ContextLength: 1048576, Concurrency: 8, ModelProvider: "modelscope"}
+	bf16Settings := deploymentSettings{ContextLength: 1048576, Concurrency: 8, ModelProvider: "modelscope", Precision: config.PrecisionBF16}
+	nvfp4Settings := deploymentSettings{ContextLength: 1048576, Concurrency: 8, ModelProvider: "modelscope", Precision: config.PrecisionNVFP4}
 
 	sgRT := RuntimeTargetManifest{
 		Target:             config.TargetThor,
@@ -86,21 +87,37 @@ func TestMultiEngineComposeGenerationAndSanitization(t *testing.T) {
 			ReasoningParser:      "inkling",
 			ToolCallParser:       "inkling2",
 			MountHostPtxas:       true,
-			ExtraEnv:             map[string]string{"INKLING_KV12S": "1", "PYTHONPATH": "/opt/inkling-overlay"},
-			ExtraArgs:            []string{"--cuda-graph-max-bs-decode=48", "--swa-full-tokens-ratio", "0.037", "--max-mamba-cache-size", "512"},
+			ExtraEnv: map[string]string{
+				"INKLING_KV12S":           "1",
+				"INKLING_KERNELS":         "moe_tiles,qkvr_gemv",
+				"INKLING_PICO12":          "dense,lmhead,stack1",
+				"INKLING_PREFILL":         "qkvr_split,bias_layout,quant_once,partial_bf16",
+				"INKLING_PREFILL_QKVR_OUT": "strided",
+				"INKLING_WIDE":            "dense,lmhead",
+				"INKLING_WIDE_SCOPE":      "all",
+				"INKLING_CERT_HEAD":       "1",
+				"INKLING_CERT_WIDE":       "1",
+				"INKLING_CERT_WIDE_STATS": "0",
+				"PYTHONPATH":              "/opt/inkling-overlay",
+			},
+			ExtraArgs: []string{"--cuda-graph-max-bs-decode=48", "--swa-full-tokens-ratio", "0.037", "--max-mamba-cache-size", "512"},
 		},
 	}
 	budget := ComputeMemoryBudget(config.TargetThor, 122<<30, 1048576, nil)
-	sgCompose, err := BuildInferenceCompose(config.TargetThor, sgRT, groups, "/ssd/models/inkling2", "cache-thor", settings, budget)
+
+	// 1) BF16 branch must stay untouched with zero plugin injection.
+	bf16Compose, err := BuildInferenceCompose(config.TargetThor, sgRT, groups, "/ssd/models/inkling2", "cache-thor-bf16", bf16Settings, budget)
 	if err != nil {
-		t.Fatalf("sglang BuildInferenceCompose error: %v", err)
+		t.Fatalf("sglang BF16 BuildInferenceCompose error: %v", err)
 	}
-	ss := string(sgCompose)
+	ss := string(bf16Compose)
 	for _, want := range []string{
 		`pull_policy: never`,
 		`shm_size: 16gb`,
 		`AIPOD_METRICS_PORT: "18152"`,
 		`INKLING_KV12S: "1"`,
+		`INKLING_KERNELS: "moe_tiles,qkvr_gemv"`,
+		`INKLING_PICO12: "dense,lmhead,stack1"`,
 		`PYTHONPATH: "/opt/inkling-overlay"`,
 		`/ssd/models/inkling2/draft:/draft:ro`,
 		`sglang.launch_server`,
@@ -117,8 +134,43 @@ func TestMultiEngineComposeGenerationAndSanitization(t *testing.T) {
 		`/usr/local/cuda/bin/ptxas:/usr/local/cuda/bin/ptxas:ro`,
 	} {
 		if !strings.Contains(ss, want) {
-			t.Fatalf("sglang compose missing %q:\n%s", want, ss)
+			t.Fatalf("sglang BF16 compose missing %q:\n%s", want, ss)
 		}
+	}
+	for _, forbid := range []string{`/opt/inkling-plugin`, `INKLING_THOR_PRECISION`} {
+		if strings.Contains(ss, forbid) {
+			t.Fatalf("sglang BF16 compose must not contain %q:\n%s", forbid, ss)
+		}
+	}
+
+	// 2) NVFP4 branch must mount /opt/inkling-plugin:ro and apply clean NVFP4 env overrides without mutating sgRT.
+	nvfp4Compose, err := BuildInferenceCompose(config.TargetThor, sgRT, groups, "/ssd/models/inkling2", "cache-thor-nvfp4", nvfp4Settings, budget)
+	if err != nil {
+		t.Fatalf("sglang NVFP4 BuildInferenceCompose error: %v", err)
+	}
+	ns := string(nvfp4Compose)
+	for _, want := range []string{
+		`/ssd/models/inkling2/plugin:/opt/inkling-plugin:ro`,
+		`PYTHONPATH: "/opt/inkling-plugin:/opt/inkling-overlay"`,
+		`INKLING_THOR_PRECISION: "nvfp4"`,
+		`INKLING_KERNELS: "moe_tiles"`,
+		`INKLING_PICO12: "0"`,
+		`INKLING_WIDE: "0"`,
+		`INKLING_CERT_HEAD: "0"`,
+		`INKLING_CERT_WIDE: "0"`,
+		`INKLING_PREFILL: "bias_layout,quant_once,partial_bf16"`,
+	} {
+		if !strings.Contains(ns, want) {
+			t.Fatalf("sglang NVFP4 compose missing %q:\n%s", want, ns)
+		}
+	}
+	for _, forbid := range []string{`INKLING_PREFILL_QKVR_OUT`, `INKLING_WIDE_SCOPE`, `INKLING_CERT_WIDE_STATS`} {
+		if strings.Contains(ns, forbid) {
+			t.Fatalf("sglang NVFP4 compose should omit %q:\n%s", forbid, ns)
+		}
+	}
+	if sgRT.LaunchProfile.ExtraEnv["PYTHONPATH"] != "/opt/inkling-overlay" {
+		t.Fatalf("NVFP4 compose mutated original LaunchProfile.ExtraEnv!")
 	}
 
 	raw := "failed launching registry.lazycat.cloud/catdogai/inkling2:dev with --quantization modelopt at /ssd/lzc-ai-agent/models/inkling2 and https://user:pass@huggingface.co/a?token=secret"
@@ -239,6 +291,23 @@ func TestDescriptorDeviceProfilesAndAutoDefaultContext(t *testing.T) {
 	if desc.DeviceProfiles["orin"].DefaultContextLength != 262144 || desc.DeviceProfiles["orin"].MaxContextLength != 262144 {
 		t.Fatalf("expected orin profile default/max 262144, got %+v", desc.DeviceProfiles["orin"])
 	}
+	hasThorPrecision := false
+	for _, p := range desc.DeviceProfiles["thor"].Parameters {
+		if p.ID == "precision" {
+			hasThorPrecision = true
+			if p.Default != config.PrecisionNVFP4 || len(p.Options) != 2 {
+				t.Fatalf("unexpected thor precision param: %+v", p)
+			}
+		}
+	}
+	if !hasThorPrecision {
+		t.Fatalf("thor profile missing precision parameter")
+	}
+	for _, p := range desc.DeviceProfiles["orin"].Parameters {
+		if p.ID == "precision" {
+			t.Fatalf("orin profile must not expose thor precision parameter")
+		}
+	}
 
 	for _, tc := range []struct {
 		serial  string
@@ -262,5 +331,61 @@ func TestDescriptorDeviceProfilesAndAutoDefaultContext(t *testing.T) {
 		if body["insufficientMemory"].(bool) {
 			t.Fatalf("%s unexpectedly insufficientMemory: %v", tc.serial, body["resourceError"])
 		}
+	}
+}
+
+func TestMatchingWarmCacheByPrecision(t *testing.T) {
+	rtSha := strings.Repeat("a", 64)
+	fpBF16 := strings.Repeat("1", 64)
+	fpNVFP4 := strings.Repeat("2", 64)
+	rev := strings.Repeat("b", 40)
+	m := &LoadedManifests{
+		Caches: RuntimeCacheManifestDoc{
+			Caches: map[string]RuntimeCacheEntry{
+				"thor-1048576": {
+					Target:             config.TargetThor,
+					Name:               "thor-bf16.tar.gz",
+					Size:               1000,
+					SHA256:             strings.Repeat("3", 64),
+					Fingerprint:        fpBF16,
+					RuntimeImageSHA256: rtSha,
+					LayoutVersion:      1,
+					ContextLength:      1048576,
+					MaxNumSeqs:         config.MaxConcurrency,
+					Sources: map[string]ProviderSource{
+						"modelscope": {Repository: "manateelazycat/Inkling-2-Mini-Runtime", Revision: rev, Path: "thor/bf16.tar.gz"},
+					},
+				},
+				"thor-1048576-nvfp4": {
+					Target:             config.TargetThor,
+					Precision:          config.PrecisionNVFP4,
+					Name:               "thor-nvfp4.tar.gz",
+					Size:               1000,
+					SHA256:             strings.Repeat("4", 64),
+					Fingerprint:        fpNVFP4,
+					RuntimeImageSHA256: rtSha,
+					LayoutVersion:      1,
+					ContextLength:      1048576,
+					MaxNumSeqs:         config.MaxConcurrency,
+					Sources: map[string]ProviderSource{
+						"modelscope": {Repository: "manateelazycat/Inkling-2-Mini-Runtime", Revision: rev, Path: "thor/nvfp4.tar.gz"},
+					},
+				},
+			},
+		},
+	}
+	rt := RuntimeTargetManifest{Target: config.TargetThor, RuntimeImageSHA256: rtSha}
+
+	cNV, _, err := m.MatchingWarmCache(config.TargetThor, "modelscope", rt, 1048576, config.PrecisionNVFP4)
+	if err != nil || cNV == nil || cNV.Fingerprint != fpNVFP4 {
+		t.Fatalf("expected nvfp4 cache %s, got %+v err=%v", fpNVFP4, cNV, err)
+	}
+	cBF, _, err := m.MatchingWarmCache(config.TargetThor, "modelscope", rt, 1048576, config.PrecisionBF16)
+	if err != nil || cBF == nil || cBF.Fingerprint != fpBF16 {
+		t.Fatalf("expected bf16 cache %s, got %+v err=%v", fpBF16, cBF, err)
+	}
+	cDef, _, err := m.MatchingWarmCache(config.TargetThor, "modelscope", rt, 1048576, "")
+	if err != nil || cDef == nil || cDef.Fingerprint != fpNVFP4 {
+		t.Fatalf("expected empty precision on thor to default to nvfp4 cache, got %+v err=%v", cDef, err)
 	}
 }

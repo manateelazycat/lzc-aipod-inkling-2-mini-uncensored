@@ -24,8 +24,8 @@
       },
       "launchProfile": {
         "engine": "sglang",
-        "quantization": "inkling2",
-        "kvCacheDtype": "kv12s",
+        "quantization": "",
+        "kvCacheDtype": "",
         "maxNumSeqs": 48,
         "maxNumBatchedTokens": 8192,
         "enforceEager": false,

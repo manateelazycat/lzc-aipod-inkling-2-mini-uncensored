@@ -21,6 +21,7 @@ type deployRequest struct {
 	MaxNumSeqs          *int           `json:"maxNumSeqs"`
 	MaxModelLen         *int           `json:"maxModelLen"`
 	ModelProvider       string         `json:"modelProvider"`
+	Precision           string         `json:"precision"`
 	Parameters          map[string]any `json:"parameters"`
 	StopExisting        bool           `json:"stopExisting"`
 	StopProtected       bool           `json:"stopProtected"`
@@ -38,6 +39,8 @@ type deploymentSettings struct {
 	ContextLengthExplicit bool
 	Concurrency           int
 	ModelProvider         string
+	Precision             string
+	PrecisionExplicit     bool
 }
 
 func validateContextLengthValue(v int) error {
@@ -59,6 +62,17 @@ func normalizeModelProvider(raw string) (string, error) {
 		return "", errors.New("modelProvider 仅支持 modelscope 或 huggingface")
 	}
 	return p, nil
+}
+
+func normalizePrecision(raw string) (string, bool, error) {
+	p := strings.ToLower(strings.TrimSpace(raw))
+	if p == "" {
+		return config.DefaultThorPrecision, false, nil
+	}
+	if p != config.PrecisionNVFP4 && p != config.PrecisionBF16 {
+		return "", false, errors.New("precision 仅支持 nvfp4 或 bf16")
+	}
+	return p, true, nil
 }
 
 func parseStrictInt(v any, field string) (int, error) {
@@ -95,7 +109,7 @@ func ParseRequirementsParams(r *http.Request) (deploymentSettings, error) {
 	q := r.URL.Query()
 	for key := range q {
 		switch key {
-		case "serialNumber", "contextLength", "maxModelLen", "modelProvider", "concurrency":
+		case "serialNumber", "contextLength", "maxModelLen", "modelProvider", "concurrency", "precision":
 		default:
 			return deploymentSettings{}, fmt.Errorf("不支持的查询参数 %q", key)
 		}
@@ -137,12 +151,18 @@ func ParseRequirementsParams(r *http.Request) (deploymentSettings, error) {
 	if err != nil {
 		return deploymentSettings{}, err
 	}
+	precision, precisionExplicit, err := normalizePrecision(q.Get("precision"))
+	if err != nil {
+		return deploymentSettings{}, err
+	}
 
 	return deploymentSettings{
 		ContextLength:         ctxLen,
 		ContextLengthExplicit: ctxExplicit,
 		Concurrency:           config.MaxConcurrency,
 		ModelProvider:         provider,
+		Precision:             precision,
+		PrecisionExplicit:     precisionExplicit,
 	}, nil
 }
 
@@ -160,7 +180,7 @@ func NormalizeDeployRequest(req deployRequest) (deploymentSettings, error) {
 
 	for key := range req.Parameters {
 		switch key {
-		case "contextLength", "modelProvider":
+		case "contextLength", "modelProvider", "precision":
 		default:
 			return deploymentSettings{}, fmt.Errorf("不支持的模型参数 %q", key)
 		}
@@ -225,11 +245,34 @@ func NormalizeDeployRequest(req deployRequest) (deploymentSettings, error) {
 		return deploymentSettings{}, err
 	}
 
+	topPrecision := strings.TrimSpace(req.Precision)
+	nestedPrecision := ""
+	if raw, ok := req.Parameters["precision"]; ok {
+		str, ok := raw.(string)
+		if !ok {
+			return deploymentSettings{}, errors.New("parameters.precision 必须为字符串")
+		}
+		nestedPrecision = strings.TrimSpace(str)
+	}
+	if topPrecision != "" && nestedPrecision != "" && !strings.EqualFold(topPrecision, nestedPrecision) {
+		return deploymentSettings{}, errors.New("顶层 precision 与 parameters.precision 不一致")
+	}
+	selectedPrecision := nestedPrecision
+	if selectedPrecision == "" {
+		selectedPrecision = topPrecision
+	}
+	precision, precisionExplicit, err := normalizePrecision(selectedPrecision)
+	if err != nil {
+		return deploymentSettings{}, err
+	}
+
 	return deploymentSettings{
 		ContextLength:         ctxLen,
 		ContextLengthExplicit: ctxExplicit,
 		Concurrency:           config.MaxConcurrency,
 		ModelProvider:         provider,
+		Precision:             precision,
+		PrecisionExplicit:     precisionExplicit,
 	}, nil
 }
 

@@ -3,6 +3,8 @@ package lpk
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -19,6 +21,7 @@ import (
 	"time"
 
 	"inkling2-mini-deployer/internal/config"
+	"inkling2-mini-deployer/plugins"
 )
 
 const (
@@ -647,6 +650,108 @@ func (s *Server) restoreWarmCache(ctx context.Context, serial, userID string, ca
 	return nil
 }
 
+type embeddedPluginFile struct {
+	Name    string
+	Content []byte
+	Size    int64
+	SHA256  string
+}
+
+func thorNVFP4PluginFiles() []embeddedPluginFile {
+	raw := []struct {
+		name    string
+		content []byte
+	}{
+		{"sitecustomize.py", plugins.ThorNVFP4Sitecustomize},
+		{"inkling_thor_nvfp4.py", plugins.ThorNVFP4Adapter},
+	}
+	out := make([]embeddedPluginFile, 0, len(raw))
+	for _, item := range raw {
+		sum := sha256.Sum256(item.content)
+		out = append(out, embeddedPluginFile{
+			Name:    item.name,
+			Content: item.content,
+			Size:    int64(len(item.content)),
+			SHA256:  hex.EncodeToString(sum[:]),
+		})
+	}
+	return out
+}
+
+func (s *Server) uploadEmbeddedArtifact(ctx context.Context, serialNumber, userID, role string, file embeddedPluginFile) error {
+	var body bytes.Buffer
+	mw := multipart.NewWriter(&body)
+	for _, field := range []struct{ k, v string }{
+		{"namespace", config.DeviceModelNamespace},
+		{"role", role},
+		{"name", file.Name},
+		{"size", strconv.FormatInt(file.Size, 10)},
+		{"sha256", file.SHA256},
+	} {
+		if err := mw.WriteField(field.k, field.v); err != nil {
+			return err
+		}
+	}
+	part, err := mw.CreateFormFile("file", file.Name)
+	if err != nil {
+		return err
+	}
+	if _, err := part.Write(file.Content); err != nil {
+		return err
+	}
+	if err := mw.Close(); err != nil {
+		return err
+	}
+	resp, err := s.newRequestWithClient(ctx, s.deploymentClient, http.MethodPost,
+		s.hostPath("/devices/"+url.PathEscape(serialNumber)+"/artifacts/upload"), &body, mw.FormDataContentType(), userID)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		respBody, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+		return hostResponseError(resp.Status, respBody)
+	}
+	_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 64<<10))
+	return nil
+}
+
+func (s *Server) ensureThorNVFP4Plugin(ctx context.Context, serialNumber, userID string) error {
+	files := thorNVFP4PluginFiles()
+	artifactFiles := make([]ArtifactFile, 0, len(files))
+	for _, f := range files {
+		artifactFiles = append(artifactFiles, ArtifactFile{
+			Name:   f.Name,
+			Size:   f.Size,
+			SHA256: f.SHA256,
+		})
+	}
+	var status ArtifactStatus
+	if err := s.postHostJSONWithClient(ctx, s.deploymentClient, "/devices/"+url.PathEscape(serialNumber)+"/artifacts/status", ArtifactStatusRequest{
+		Namespace:    config.DeviceModelNamespace,
+		Artifacts:    map[string][]ArtifactFile{"plugin": artifactFiles},
+		VerifySHA256: true,
+	}, userID, &status); err != nil {
+		return fmt.Errorf("检查 Thor NVFP4 插件状态失败: %w", err)
+	}
+	if status.Ready {
+		return nil
+	}
+	missingSet := map[string]bool{}
+	for _, m := range status.Missing {
+		missingSet[filepath.ToSlash(filepath.Clean(m))] = true
+	}
+	for _, f := range files {
+		if len(missingSet) > 0 && !missingSet["plugin/"+f.Name] && !missingSet[f.Name] {
+			continue
+		}
+		if err := s.uploadEmbeddedArtifact(ctx, serialNumber, userID, "plugin", f); err != nil {
+			return fmt.Errorf("上传 Thor NVFP4 插件 %s 失败: %w", f.Name, err)
+		}
+	}
+	return nil
+}
+
 func (s *Server) prepareTargetArtifacts(ctx context.Context, record DeploymentRecord, target string, settings deploymentSettings) (string, string, error) {
 	rt, rtFile, err := s.manifests.RuntimeImageArtifactForTarget(target, settings.ModelProvider)
 	if err != nil {
@@ -662,13 +767,19 @@ func (s *Server) prepareTargetArtifacts(ctx context.Context, record DeploymentRe
 		return "", "", fmt.Errorf("检查设备运行镜像失败: %w", err)
 	}
 
-	matchedCache, cacheFile, err := s.manifests.MatchingWarmCache(target, settings.ModelProvider, rt, settings.ContextLength)
+	needThorNVFP4Plugin := target == config.TargetThor && effectiveThorPrecision(settings) == config.PrecisionNVFP4
+	matchedCache, cacheFile, err := s.manifests.MatchingWarmCache(target, settings.ModelProvider, rt, settings.ContextLength, settings.Precision)
 	if err != nil {
 		return "", "", err
 	}
 	cacheDir := BuildCacheDirectoryName(target, rt, matchedCache, settings)
 
 	if modelStatus.Ready && imageReady && matchedCache == nil {
+		if needThorNVFP4Plugin {
+			if err := s.ensureThorNVFP4Plugin(ctx, record.SerialNumber, record.UserID); err != nil {
+				return "", "", err
+			}
+		}
 		return modelStatus.Root, cacheDir, nil
 	}
 
@@ -833,6 +944,12 @@ func (s *Server) prepareTargetArtifacts(ctx context.Context, record DeploymentRe
 		})
 		if err := s.restoreWarmCache(ctx, record.SerialNumber, record.UserID, *matchedCache); err != nil {
 			return "", "", fmt.Errorf("恢复预热缓存失败: %w", err)
+		}
+	}
+
+	if needThorNVFP4Plugin {
+		if err := s.ensureThorNVFP4Plugin(ctx, record.SerialNumber, record.UserID); err != nil {
+			return "", "", err
 		}
 	}
 
