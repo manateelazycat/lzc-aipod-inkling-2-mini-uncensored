@@ -1,0 +1,177 @@
+{
+  "schema": "model-host.runtime-images.v1",
+  "status": "released",
+  "targets": {
+    "thor": {
+      "target": "thor",
+      "displayName": "AGX Thor (SM110a / SGLang + DFlash2 / 1M)",
+      "image": "local/inkling-2-mini-uncensored-thor:0.2.0",
+      "imageId": "sha256:f3961667624d661a4aa759fbd1a529100c76faf621cbe32eab57759db57d8955",
+      "configImageId": "sha256:d036e206f62766270ecdb426195363dcaaaeb56a6407c6344b9b8c0dadcb3842",
+      "runtimeImageSha256": "3ee9dfec405b70da918d7c437741e15cc02d2894d9efae9bb862384fa399147a",
+      "name": "inkling-2-mini-uncensored-thor-0.2.0.tar.gz",
+      "size": 8653829476,
+      "unpackedSize": 19424160895,
+      "sha256": "3ee9dfec405b70da918d7c437741e15cc02d2894d9efae9bb862384fa399147a",
+      "compatibility": {
+        "architecture": "arm64",
+        "gpuArchitecture": "sm110a",
+        "cudaVersion": "13.2",
+        "l4tPrefixes": [
+          "38.4.",
+          "39."
+        ]
+      },
+      "launchProfile": {
+        "engine": "sglang",
+        "quantization": "inkling2",
+        "kvCacheDtype": "kv12s",
+        "maxNumSeqs": 48,
+        "maxNumBatchedTokens": 8192,
+        "enforceEager": false,
+        "speculativeMethod": "DFLASH",
+        "numSpeculativeTokens": 8,
+        "speculativeDraftSampleMethod": "",
+        "compilationConfig": "",
+        "enablePrefixCaching": true,
+        "reasoningParser": "inkling",
+        "toolCallParser": "inkling2",
+        "limitMmPerPrompt": "",
+        "gpuMemoryUtilHigh": 0.85,
+        "gpuMemoryUtil64GB": 0.80,
+        "mountHostPtxas": false,
+        "extraArgs": [
+          "--cuda-graph-max-bs-decode=48",
+          "--swa-full-tokens-ratio",
+          "0.037",
+          "--max-mamba-cache-size",
+          "512"
+        ],
+        "extraEnv": {
+          "OMP_NUM_THREADS": "8",
+          "MALLOC_MMAP_THRESHOLD_": "1048576",
+          "PYTHONPATH": "/opt/inkling-overlay",
+          "INKLING_PREBUILT_DIR": "/opt/inkling-prebuilt",
+          "SGLANG_ENABLE_JIT_DEEPGEMM": "0",
+          "SGLANG_DEEPGEMM_PDL": "0",
+          "SGLANG_ENABLE_DFLASH_DRAFT_KV_RING": "1",
+          "SGLANG_RAGGED_VERIFY_MODE": "static",
+          "SGLANG_OPT_INKLING2_VERIFY_REL_BIAS_KERNEL": "1",
+          "SGLANG_OPT_DSV41_DSPARK_MID_FOLD": "1",
+          "SGLANG_OPT_DSV41_DSPARK_PREPARE_INPUTS_ONCE": "1",
+          "SGLANG_OPT_DSV41_DSPARK_SKIP_PREFILLED_INPUTS": "1",
+          "INKLING_THOR": "1",
+          "INKLING_KV12": "0",
+          "INKLING_KV12S": "1",
+          "INKLING_KV12S_POOL": "static",
+          "INKLING_KV12S_OVERFLOW_HEADS": "2048",
+          "INKLING_KV12S_FALLBACK_PAGES": "512",
+          "INKLING_KERNELS": "moe_tiles,qkvr_gemv",
+          "INKLING_MOE_TILES": "1@2304:swap_ab=1,tile_n=32,tile_k=256;1@1152:swap_ab=1,tile_n=32,tile_k=256;8@2304:swap_ab=1,tile_n=32,tile_k=256;8@1152:swap_ab=1,tile_n=32,tile_k=256;64@2304:swap_ab=0,tile_n=64,tile_k=256;64@1152:swap_ab=1,tile_n=32,tile_k=256",
+          "INKLING_PICO12": "dense,lmhead,stack1",
+          "INKLING_PREFILL": "qkvr_split,bias_layout,quant_once,partial_bf16",
+          "INKLING_PREFILL_QKVR_OUT": "strided",
+          "INKLING_CERT_HEAD": "1",
+          "INKLING_CERT_WIDE": "1",
+          "INKLING_CERT_WIDE_STATS": "0",
+          "INKLING_WIDE": "dense,lmhead",
+          "INKLING_WIDE_SCOPE": "all",
+          "INKLING_VATTN": "1",
+          "INKLING_ATTN": "prefill_swa,prefill_global",
+          "INKLING_PFUSE": "all",
+          "INKLING_PFUSE_HOIST": "1",
+          "INKLING_ATTN_GATE": "1",
+          "INKLING_PROLOGUE": "1",
+          "INKLING_MOE2": "tiles",
+          "INKLING_SCODES": "0",
+          "INKLING_VERIFY_CAP": "dfpolicy:/opt/inkling-overlay/inkling_vcap/policies/df-SLDF-thor.json,bsmax=8",
+          "INKLING_VERIFY_CAP_LOG_EVERY": "0",
+          "INKLING_VERIFY_CAP_REMAP": "1",
+          "INKLING_VERIFY_CAP_FASTPROBS": "0",
+          "INKLING_VERIFY_CAP_FUSED_ACCEPT": "0",
+          "INKLING_NOEXP": "1",
+          "INKLING_DFLASH_BYTES": "mx8,hot8",
+          "INKLING_DRAFT_HOTVOCAB_FILE": "/opt/inkling-overlay/inkling_draftbytes/hotvocab/inkling2-mini-hot-r2.json",
+          "INKLING_DFLASH_PREFIX_TAIL": "2048",
+          "INKLING_DFLASH_PREFIX_TAIL_MAX_INPUT": "4096",
+          "INKLING_DFLASH_FUSED_ACCEPT": "1",
+          "INKLING_RSFIX": "1",
+          "INKLING_DRAFT_RNNHOIST_MAX_BS": "32"
+        }
+      },
+      "sources": {
+        "huggingface": {
+          "repository": "manateelazycat/Inkling-2-Mini-Uncensored-Runtime",
+          "revision": "e7234ee06e5ee2718d09a385da700e8102adeaf5",
+          "path": "thor/inkling-2-mini-uncensored-thor-0.2.0.tar.gz"
+        },
+        "modelscope": {
+          "repository": "manateelazycat/Inkling-2-Mini-Runtime",
+          "revision": "33848a5a778be1cbc048cd4d9a76bc3049bb9e0a",
+          "path": "thor/inkling-2-mini-thor-0.2.0.tar.gz"
+        }
+      }
+    },
+    "orin-jp7": {
+      "target": "orin-jp7",
+      "displayName": "AGX Orin 64GB JetPack 7 (SM87 / CUDA 13.2)",
+      "image": "local/inkling-2-mini-uncensored-orin-jp7:0.2.0",
+      "imageId": "sha256:e74afc024923ea3b29ccf4ecb6d9c1cf094ca3b9029399188ccb1fd5281b6ff7",
+      "configImageId": "sha256:90bcf1f415bfa2f5d28967418e28ccbbbf1c47ce8d3860be16ee03372812a862",
+      "runtimeImageSha256": "3ee0131ddafe7e21fbca13e188a7c1528ac8eae52408ed5e813fd5fd8f76e351",
+      "name": "inkling-2-mini-uncensored-orin-jp7-0.2.0.tar.gz",
+      "size": 3103425513,
+      "unpackedSize": 10544290316,
+      "sha256": "3ee0131ddafe7e21fbca13e188a7c1528ac8eae52408ed5e813fd5fd8f76e351",
+      "compatibility": {
+        "architecture": "arm64",
+        "gpuArchitecture": "sm87",
+        "cudaVersion": "13.2",
+        "l4tPrefixes": [
+          "39."
+        ]
+      },
+      "launchProfile": {
+        "engine": "vllm",
+        "quantization": "inkling2",
+        "kvCacheDtype": "auto",
+        "maxNumSeqs": 8,
+        "maxNumBatchedTokens": 2048,
+        "enforceEager": false,
+        "speculativeMethod": "dspark",
+        "numSpeculativeTokens": 4,
+        "speculativeDraftSampleMethod": "greedy",
+        "compilationConfig": "{\"cudagraph_mm_encoder\":true}",
+        "enablePrefixCaching": true,
+        "reasoningParser": "inkling",
+        "toolCallParser": "inkling",
+        "limitMmPerPrompt": "{\"image\": 4, \"video\": 0}",
+        "gpuMemoryUtilHigh": 0.72,
+        "gpuMemoryUtil64GB": 0.72,
+        "mountHostPtxas": true,
+        "extraEnv": {
+          "VLLM_USE_FLASHINFER_SAMPLER": "0",
+          "OMP_NUM_THREADS": "4",
+          "INKLING2_ORIN_HUMMING_TUNE": "1",
+          "INKLING2_PICO12": "dense,lmhead",
+          "INKLING2_PICO12_MAX_M": "8",
+          "INKLING2_WIDE": "1",
+          "INKLING2_DRAFTBYTES": "fold8,head8,layers8",
+          "INKLING2_SM87_ATTN_3S": "1"
+        }
+      },
+      "sources": {
+        "huggingface": {
+          "repository": "manateelazycat/Inkling-2-Mini-Uncensored-Runtime",
+          "revision": "e7234ee06e5ee2718d09a385da700e8102adeaf5",
+          "path": "orin-jp7/inkling-2-mini-uncensored-orin-jp7-0.2.0.tar.gz"
+        },
+        "modelscope": {
+          "repository": "manateelazycat/Inkling-2-Mini-Runtime",
+          "revision": "33848a5a778be1cbc048cd4d9a76bc3049bb9e0a",
+          "path": "orin-jp7/inkling-2-mini-orin-jp7-0.2.0.tar.gz"
+        }
+      }
+    }
+  }
+}

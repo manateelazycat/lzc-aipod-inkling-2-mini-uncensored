@@ -1,0 +1,4 @@
+manifest: ./lzc-manifest.dev.yml
+contentdir: ./lpk/content-dev
+icon: ./lpk/icon.png
+pkgout: ./dist

@@ -1,0 +1,149 @@
+{
+  "schema": "model-host.runtime-model-manifest.v1",
+  "status": "released",
+  "modelId": "inkling-2-mini-uncensored",
+  "upstream": {
+    "repository": "OpenUncensored/Inkling-2-Mini-Uncensored",
+    "revision": "4e5f06d72b5a70c9dcd5e8046aea576eb3ee8487",
+    "license": "Apache-2.0"
+  },
+  "models": [
+    {
+      "id": "inkling2-mini-nvfp4-mxfp8",
+      "targets": [
+        "thor",
+        "orin-jp7"
+      ],
+      "role": "model",
+      "destination": "model",
+      "mountTarget": "/model",
+      "name": "Inkling 2 Mini Uncensored (Merged NVFP4/MXFP8 + DSpark MTP)",
+      "estimatedBytes": 20191616338,
+      "sources": {
+        "huggingface": {
+          "repository": "manateelazycat/Inkling-2-Mini-Uncensored",
+          "revision": "e654c3a4fe2b20b9e7631b817e7b0f3587ff266e"
+        },
+        "modelscope": {
+          "repository": "manateelazycat/Inkling-2-Mini-Open",
+          "revision": "496750c23a76f6797bd34348f13cd8017a4fd6df"
+        }
+      },
+      "files": [
+        {
+          "path": "README.md",
+          "size": 8534,
+          "sha256": "bca70d63e1fd1b12b09542253fc4b51aee96a4cc13678dbf94eea50d994535c4"
+        },
+        {
+          "path": "chat_template.jinja",
+          "size": 6868,
+          "sha256": "53a9035f3255945704b5857657cfb00c1165090c0641c4f782a0cbf268cc16dc"
+        },
+        {
+          "path": "config.json",
+          "size": 2699,
+          "sha256": "8216dd43157f5474cfff88f486a1e433fef703c674f694e485a86a761c412b1e"
+        },
+        {
+          "path": "edit.pt",
+          "size": 20934,
+          "sha256": "a29f430ce51e816d0add85b0240b24ca39e6e7b92fc11cffbe5275142743bcd0"
+        },
+        {
+          "path": "generation_config.json",
+          "size": 98,
+          "sha256": "a08737c07a65a8fdf69f7cf086576210e5aad4b241437090b26d7b0c4f7905f7"
+        },
+        {
+          "path": "hf_quant_config.json",
+          "size": 67924,
+          "sha256": "7c656207d3ce37879c7be209a036b0dde43bf01f78159bff06880b868ed57143"
+        },
+        {
+          "path": "model-00001-of-00001.safetensors",
+          "size": 19526019168,
+          "sha256": "bae7d7b4506dbaf187c4e99d22cfa9a05ba6228990296d129e9360e4c8cfcc39"
+        },
+        {
+          "path": "model.safetensors.index.json",
+          "size": 109300,
+          "sha256": "c1631065b7b00787993522dddc66a68b3abee869192977fb3dcb796e63bc5838"
+        },
+        {
+          "path": "mtp.safetensors",
+          "size": 635801416,
+          "sha256": "7c3b651317f01f73bcf4e1dceba66ef8b7e1a1eac6bc171e882e690a4b10a1d2"
+        },
+        {
+          "path": "processor_config.json",
+          "size": 461,
+          "sha256": "d7350adce18c8be4b607f261c8f0f7eabbf720bb7aaf648a43d4f8372bbacc2d"
+        },
+        {
+          "path": "special_tokens_map.json",
+          "size": 529,
+          "sha256": "c16f44b3594563d82743ddb0417a2be1bfe3e2000dfad2da4b8f32554593e1a0"
+        },
+        {
+          "path": "tiktoken/tokenizer.model",
+          "size": 3386494,
+          "sha256": "f170372dd655728909228220d77cf6b8104a59f38a91262a7d2c4027906ec0d8"
+        },
+        {
+          "path": "tokenizer.json",
+          "size": 26178678,
+          "sha256": "7f332727f9a3f093dd452a39cc978e6757627e5dad1b0673aa4e75174f236dd6"
+        },
+        {
+          "path": "tokenizer_config.json",
+          "size": 13235,
+          "sha256": "bf09342d285139fd37ce10c70878af1d52cb390e9901e10248654293a80ee636"
+        }
+      ]
+    },
+    {
+      "id": "inkling2-mini-dflash2",
+      "targets": [
+        "thor"
+      ],
+      "role": "draft",
+      "destination": "draft",
+      "mountTarget": "/draft",
+      "name": "Inkling 2 Mini DFlash2 Drafter",
+      "estimatedBytes": 989990359,
+      "sources": {
+        "huggingface": {
+          "repository": "manateelazycat/Inkling-2-Mini-Uncensored-Runtime",
+          "revision": "2133b1767ddb50ac6642b994f1e99797e9f88540"
+        },
+        "modelscope": {
+          "repository": "manateelazycat/Inkling-2-Mini-Runtime",
+          "revision": "7f3722c1298de6cabf997a64aea8deead943da85"
+        }
+      },
+      "files": [
+        {
+          "path": "dflash2/README.md",
+          "size": 4660,
+          "sha256": "e809da60c54b754707657585ef479981925cfc9a14d3d4fe5223189b354a8a91"
+        },
+        {
+          "path": "dflash2/config.json",
+          "size": 1311,
+          "sha256": "d094e435eb939e01fca6297f637c5af35e3da4b552f8e1ab0a181cd278a1cefa"
+        },
+        {
+          "path": "dflash2/model.safetensors",
+          "size": 989975616,
+          "sha256": "217980ab00d116693fa5946df7bbfd967caf5fac1f529afd541fbd470ddb54ee"
+        },
+        {
+          "path": "dflash2/sglang_inkling_dflash2.py",
+          "size": 8772,
+          "sha256": "14223ae2f3aa1d661da67cf0143ec33070d952a6e28a119e6cec64fcc0bebe50"
+        }
+      ]
+    }
+  ]
+}

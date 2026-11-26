@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inkling 2 Mini Uncensored</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #ffffff;
+      --surface: #f5f5f7;
+      --text: #151a29;
+      --muted: #6e7385;
+      --accent: #456aff;
+      --accent-hover: #3659e8;
+      --border: rgba(21, 26, 41, 0.08);
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", "PingFang SC", "Noto Sans SC", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .landing {
+      width: 100%;
+      max-width: 520px;
+      padding: 36px 28px;
+      text-align: center;
+    }
+    .title {
+      margin: 0 0 12px;
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .landing p {
+      margin: 0 0 28px;
+      font-size: 15px;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+    .actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+    }
+    .landing button {
+      padding: 11px 36px;
+      font-size: 15px;
+      font-weight: 500;
+      color: #fff;
+      background: var(--accent);
+      border: 0;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background-color 140ms ease, transform 140ms ease;
+    }
+    .landing button:hover { background: var(--accent-hover); }
+    .landing button:active { transform: scale(.97); }
+    .landing button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <main class="landing">
+    <h1 class="title">Inkling 2 Mini Uncensored</h1>
+    <p id="intro">安装 Inkling 2 Mini Uncensored 模型需要跳转到 AI Pod 继续安装</p>
+    <div class="actions">
+      <button type="button" id="continue-install">继续安装</button>
+    </div>
+  </main>
+  <script>
+    (function () {
+      var FALLBACK_BOX_DOMAIN = "13gxg.heiyu.space";
+      var TARGET_PATH = "/setting/model-store?view=deployment&package=cloud.lazycat.aipod.inkling-2-mini-uncensored";
+
+      function boxDomain() {
+        var hostname = (window.location.hostname || "").toLowerCase();
+        var dot = hostname.indexOf(".");
+        if (dot > 0 && dot < hostname.length - 1 && hostname.slice(-6) !== ".lzcapp") {
+          return hostname.slice(dot + 1);
+        }
+        return FALLBACK_BOX_DOMAIN;
+      }
+
+      document.getElementById("continue-install").addEventListener("click", function () {
+        window.location.assign("https://ai." + boxDomain() + TARGET_PATH);
+      });
+
+      var language = /^zh(?:-|$)/i.test((navigator.languages && navigator.languages[0]) || navigator.language || "en") ? "zh" : "en";
+      document.documentElement.lang = language;
+      if (language === "en") {
+        document.getElementById("intro").textContent = "To install Inkling 2 Mini Uncensored, continue in AI Pod.";
+        document.getElementById("continue-install").textContent = "Continue";
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+{
+  "schema": "model-host.runtime-caches.v1",
+  "status": "released",
+  "caches": {
+    "thor-1048576": {
+      "target": "thor",
+      "name": "inkling-2-mini-uncensored-thor-cache-0.2.0.tar.gz",
+      "size": 16571072,
+      "sha256": "49408637a09e79af4ffaa6053fc297699259a7484466d1925a63a6b606a4d814",
+      "fingerprint": "3da3f3902fdc89bab9b4d857b22fade89cb12dc46c2db1f478781a0c76c2b09d",
+      "runtimeImageSha256": "3ee9dfec405b70da918d7c437741e15cc02d2894d9efae9bb862384fa399147a",
+      "layoutVersion": 1,
+      "contextLength": 1048576,
+      "maxNumSeqs": 8,
+      "sources": {
+        "huggingface": {
+          "repository": "manateelazycat/Inkling-2-Mini-Uncensored-Runtime",
+          "revision": "e7234ee06e5ee2718d09a385da700e8102adeaf5",
+          "path": "thor/inkling-2-mini-uncensored-thor-cache-0.2.0.tar.gz"
+        },
+        "modelscope": {
+          "repository": "manateelazycat/Inkling-2-Mini-Runtime",
+          "revision": "33848a5a778be1cbc048cd4d9a76bc3049bb9e0a",
+          "path": "thor/inkling-2-mini-thor-cache-0.2.0.tar.gz"
+        }
+      }
+    },
+    "orin-jp7-262144": {
+      "target": "orin-jp7",
+      "name": "inkling-2-mini-uncensored-orin-jp7-cache-0.2.0.tar.gz",
+      "size": 19482209,
+      "sha256": "8bdbb77c201c1b82991ea6d24a301d86ddadc22f728eae076987ee23645c1ada",
+      "fingerprint": "07f1db901162cc1462aca675edbc64869c2891d7c931fdc4830baa9b7d2a900e",
+      "runtimeImageSha256": "3ee0131ddafe7e21fbca13e188a7c1528ac8eae52408ed5e813fd5fd8f76e351",
+      "layoutVersion": 1,
+      "contextLength": 262144,
+      "maxNumSeqs": 8,
+      "sources": {
+        "huggingface": {
+          "repository": "manateelazycat/Inkling-2-Mini-Uncensored-Runtime",
+          "revision": "e7234ee06e5ee2718d09a385da700e8102adeaf5",
+          "path": "orin-jp7/inkling-2-mini-uncensored-orin-jp7-cache-0.2.0.tar.gz"
+        },
+        "modelscope": {
+          "repository": "manateelazycat/Inkling-2-Mini-Runtime",
+          "revision": "33848a5a778be1cbc048cd4d9a76bc3049bb9e0a",
+          "path": "orin-jp7/inkling-2-mini-orin-jp7-cache-0.2.0.tar.gz"
+        }
+      }
+    }
+  }
+}

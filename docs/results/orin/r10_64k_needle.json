@@ -1,0 +1,9 @@
+{
+  "prompt_tokens": 77826,
+  "completion_tokens": 111,
+  "wall_s": 90.92,
+  "prefill_eff_tok_s": 856.0,
+  "expected": "ORIN-AMPERE-64K-8821",
+  "content": "ORIN-AMPERE-64K-8821",
+  "pass": true
+}

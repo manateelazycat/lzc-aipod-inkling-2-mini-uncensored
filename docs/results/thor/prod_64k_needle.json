@@ -1,0 +1,9 @@
+{
+  "prompt_tokens": 77827,
+  "completion_tokens": 100,
+  "wall_s": 38.36,
+  "prefill_eff_tok_s": 2028.7,
+  "expected": "THOR-BLACKWELL-64K-5000",
+  "content": "THOR-BLACKWELL-64K-5000",
+  "pass": true
+}

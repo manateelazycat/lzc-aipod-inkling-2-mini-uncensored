@@ -1,0 +1,13 @@
+.work/
+artifacts/
+dist/
+build/
+lpk/content-dev/
+*.lpk
+*.tar
+*.tar.gz
+*.nsys-rep
+*.sqlite
+*.ncu-rep
+__pycache__/
+*.pyc

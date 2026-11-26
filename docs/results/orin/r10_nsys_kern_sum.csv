@@ -1,0 +1,54 @@
+Generating SQLite file /home/nvidia/inkling2-work/profiles/orin_r10_decode.sqlite from /home/nvidia/inkling2-work/profiles/orin_r10_decode.nsys-rep
+Processing [/home/nvidia/inkling2-work/profiles/orin_r10_decode.sqlite] with [/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/reports/cuda_gpu_kern_sum.py]... 
+Time (%),Total Time (ns),Instances,Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Name
+91.3,175335065,43,4077559.7,4076664.0,4072345,4085720,3311.4,"void dsk::<unnamed>::k_gemv16<(int)2, (int)1, (bool)0, (bool)0>(const __nv_bfloat16 *, int, const unsigned char *, const unsigned char *, int, int, int, float *, __nv_bfloat16 *, unsigned char *, unsigned char *, int, int, dsk::NormIn)"
+1.3,2491877,42,59330.4,59329.0,58496,60449,402.7,"void at::native::elementwise_kernel<(int)128, (int)2, void at::native::gpu_kernel_impl_nocast<at::native::BUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float>>>(at::TensorIteratorBase &, const T1 &)::[lambda(int) (instance 1)]>(int, T3)"
+1.0,1938428,43,45079.7,46016.0,6817,46817,5987.8,"void at::native::vectorized_elementwise_kernel<(int)4, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float>>, std::array<char *, (unsigned long)2>>(int, T2, T3)"
+1.0,1893755,43,44040.8,44865.0,7680,46273,5695.9,"void at::native::vectorized_elementwise_kernel<(int)4, at::native::tanh_kernel_cuda(at::TensorIteratorBase &)::[lambda() (instance 2)]::operator ()() const::[lambda() (instance 2)]::operator ()() const::[lambda(float) (instance 1)], std::array<char *, (unsigned long)2>>(int, T2, T3)"
+0.8,1450585,48,30220.5,29856.5,26368,34817,1956.1,_attn_prologue_kernel
+0.5,878253,48,18296.9,18336.0,15776,19968,759.8,_rel_attention_kernel
+0.4,840234,42,20005.6,20000.0,19424,20704,283.6,_compute_local_logits_stats_kernel
+0.3,532676,42,12682.8,12736.0,10816,13824,661.7,"void at::native::<unnamed>::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, (int)2, (int)2, (int)-2>(at::cuda::detail::TensorInfo<T1, T3>, at::cuda::detail::TensorInfo<const T1, T3>, at::cuda::detail::TensorInfo<const T2, T3>, int, int, T3, long)"
+0.2,472389,258,1831.0,1696.0,1568,3232,257.2,_seq_metadata_kernel
+0.2,471906,86,5487.3,5504.0,5120,7360,281.2,"void at::native::index_elementwise_kernel<(int)128, (int)4, void at::native::gpu_index_kernel<void at::native::index_kernel_impl<at::native::OpaqueType<(int)8>>(at::TensorIteratorBase &, c10::ArrayRef<long>, c10::ArrayRef<long>)::[lambda(char *, const char *, long) (instance 1)]>(at::TensorIteratorBase &, c10::ArrayRef<long>, c10::ArrayRef<long>, const T1 &, bool)::[lambda(int) (instance 1)]>(long, T3)"
+0.2,468424,86,5446.8,5232.0,4608,6464,597.7,_prepare_dflash_inputs_kernel
+0.2,356038,43,8280.0,8288.0,8097,8544,115.8,"void at::native::index_elementwise_kernel<(int)128, (int)4, void at::native::gpu_index_kernel<void at::native::index_put_kernel_impl<at::native::OpaqueType<(int)8>>(at::TensorIterator &, c10::ArrayRef<long>, c10::ArrayRef<long>)::[lambda(char *, const char *, long) (instance 1)]>(at::TensorIteratorBase &, c10::ArrayRef<long>, c10::ArrayRef<long>, const T1 &, bool)::[lambda(int) (instance 1)]>(long, T3)"
+0.2,339076,48,7064.1,7040.0,5792,8960,492.8,_gate_sink_kernel
+0.2,338658,43,7875.8,7040.0,6368,11360,1493.6,_post_update_kernel
+0.2,333157,43,7747.8,7680.0,7168,11489,612.5,"void at::native::<unnamed>::CatArrayBatchedCopy_vectorized<at::native::<unnamed>::OpaqueType<(unsigned int)2>, unsigned int, (int)2, (int)128, (int)1, (int)16, (int)8>(char *, at::native::<unnamed>::CatArrInputTensorMetadata<T1, T2, T4, T5>, at::native::<unnamed>::TensorSizeStride<T2, (unsigned int)4>, int, T2)"
+0.2,330726,43,7691.3,7936.0,5600,8224,623.1,_gather_block_tables_kernel
+0.2,312227,43,7261.1,7264.0,5248,8224,512.6,"void at::native::vectorized_gather_kernel<(int)16, long>(char *, char *, T2 *, int, long, long, long, long, bool)"
+0.2,290887,85,3422.2,3361.0,3008,3872,196.4,"void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 4)]::operator ()() const::[lambda(long) (instance 1)], std::array<char *, (unsigned long)2>, (int)4, TrivialOffsetCalculator<(int)1, unsigned int>, TrivialOffsetCalculator<(int)1, unsigned int>, at::native::memory::LoadWithCast<(int)1>, at::native::memory::StoreWithCast<(int)1>>(int, T1, T2, T4, T5, T6, T7)"
+0.1,287078,42,6835.2,6880.0,6464,7488,287.7,_gather_draft_sampled_kernel
+0.1,281159,42,6694.3,6432.0,5889,8544,821.3,_rejection_kernel
+0.1,239010,84,2845.4,2736.0,1696,4224,952.9,"void at::native::vectorized_elementwise_kernel<(int)4, at::native::CUDAFunctorOnSelf_add<int>, std::array<char *, (unsigned long)2>>(int, T2, T3)"
+0.1,238306,43,5542.0,5568.0,4672,5728,159.7,_compute_slot_mappings_kernel
+0.1,202402,42,4819.1,4160.0,4032,9056,1672.6,_resample_kernel
+0.1,199139,43,4631.1,4544.0,4480,5632,227.6,_rms_norm_kernel
+0.1,176097,42,4192.8,4160.0,4064,4481,109.7,"void at::native::reduce_kernel<(int)512, (int)1, at::native::ReduceOp<long, at::native::func_wrapper_t<long, at::native::sum_functor<long, long, long>::operator ()(at::TensorIterator &)::[lambda(long, long) (instance 1)]>, unsigned int, long, (int)4, (int)4>>(T3)"
+0.1,171556,43,3989.7,4064.0,2208,4480,351.2,_prepare_pos_seq_lens_kernel
+0.1,159268,43,3703.9,3648.0,2688,4033,217.9,_combine_sampled_and_draft_tokens_kernel
+0.1,156419,3,52139.7,50913.0,50081,55425,2875.4,_w8_row_mm_kernel
+0.1,129858,42,3091.9,3072.5,2720,3296,102.1,"void at::native::unrolled_elementwise_kernel<at::native::BinaryFunctor<long, long, long, at::native::minimum_kernel_cuda(at::TensorIteratorBase &)::[lambda() (instance 1)]::operator ()() const::[lambda() (instance 4)]::operator ()() const::[lambda(long, long) (instance 1)]>, std::array<char *, (unsigned long)3>, (int)4, TrivialOffsetCalculator<(int)2, unsigned int>, TrivialOffsetCalculator<(int)1, unsigned int>, at::native::memory::LoadWithCast<(int)2>, at::native::memory::StoreWithCast<(int)1>>(int, T1, T2, T4, T5, T6, T7)"
+0.1,115392,42,2747.4,2640.0,2400,3744,346.1,_insert_resampled_kernel
+0.1,107425,43,2498.3,2400.0,2336,3552,221.2,_get_num_sampled_and_rejected_kernel
+0.1,97632,43,2270.5,2272.0,1696,2368,94.5,"void at::native::vectorized_elementwise_kernel<(int)4, at::native::FillFunctor<bool>, std::array<char *, (unsigned long)1>>(int, T2, T3)"
+0.0,91458,42,2177.6,2112.0,2080,3072,193.3,_expand_idx_mapping_kernel
+0.0,90338,42,2150.9,2144.0,2048,2400,64.2,"void at::native::vectorized_elementwise_kernel<(int)4, at::native::AUnaryFunctor<long, long, bool, at::native::<unnamed>::CompareEqFunctor<long>>, std::array<char *, (unsigned long)2>>(int, T2, T3)"
+0.0,76033,42,1810.3,1696.0,1633,2208,184.0,"void at::native::unrolled_elementwise_kernel<at::native::CUDAFunctor_add<int>, std::array<char *, (unsigned long)3>, (int)4, TrivialOffsetCalculator<(int)2, unsigned int>, TrivialOffsetCalculator<(int)1, unsigned int>, at::native::memory::LoadWithoutCast, at::native::memory::StoreWithoutCast>(int, T1, T2, T4, T5, T6, T7)"
+0.0,57601,10,5760.1,6480.0,3008,7072,1559.0,_apply_write_kernel
+0.0,20800,3,6933.3,7040.0,6592,7168,302.5,_mix_rmsnorm_kernel
+0.0,18592,3,6197.3,6080.0,5984,6528,290.4,"void at::native::elementwise_kernel<(int)128, (int)4, void at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 12)]::operator ()() const::[lambda(c10::BFloat16) (instance 1)]>(at::TensorIteratorBase &, const T1 &)::[lambda(int) (instance 1)]>(int, T3)"
+0.0,18080,3,6026.7,5888.0,5568,6624,541.5,"void vllm::reshape_and_cache_flash_kernel<__nv_bfloat16, __nv_bfloat16, (vllm::Fp8KVCacheDataType)0>(const T1 *, const T1 *, T2 *, T2 *, const long *, long, long, long, long, long, int, int, int, const float *, const float *, int)"
+0.0,15488,3,5162.7,5056.0,4992,5440,242.3,"void flashinfer::norm::RMSNormKernel<(unsigned int)8, __nv_bfloat16>(T2 *, T2 *, T2 *, unsigned int, unsigned int, unsigned int, float, float)"
+0.0,14656,3,4885.3,4128.0,4064,6464,1367.5,_qk_norm_rope_kernel
+0.0,11489,1,11489.0,11489.0,11489,11489,0.0,"void at::native::index_elementwise_kernel<(int)128, (int)4, void at::native::gpu_index_kernel<void at::native::index_kernel_impl<at::native::OpaqueType<(int)2>>(at::TensorIteratorBase &, c10::ArrayRef<long>, c10::ArrayRef<long>)::[lambda(char *, const char *, long) (instance 1)]>(at::TensorIteratorBase &, c10::ArrayRef<long>, c10::ArrayRef<long>, const T1 &, bool)::[lambda(int) (instance 1)]>(long, T3)"
+0.0,10528,1,10528.0,10528.0,10528,10528,0.0,"void at::native::vectorized_elementwise_kernel<(int)4, at::native::BUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float>>, std::array<char *, (unsigned long)2>>(int, T2, T3)"
+0.0,6976,1,6976.0,6976.0,6976,6976,0.0,_gumbel_sample_kernel
+0.0,6080,1,6080.0,6080.0,6080,6080,0.0,"void at::native::index_elementwise_kernel<(int)128, (int)4, void at::native::gpu_index_kernel<void at::native::index_kernel_impl<at::native::OpaqueType<(int)4>>(at::TensorIteratorBase &, c10::ArrayRef<long>, c10::ArrayRef<long>)::[lambda(char *, const char *, long) (instance 1)]>(at::TensorIteratorBase &, c10::ArrayRef<long>, c10::ArrayRef<long>, const T1 &, bool)::[lambda(int) (instance 1)]>(long, T3)"
+0.0,4385,2,2192.5,2192.5,2112,2273,113.8,"void at::native::vectorized_elementwise_kernel<(int)4, at::native::FillFunctor<int>, std::array<char *, (unsigned long)1>>(int, T2, T3)"
+0.0,4000,1,4000.0,4000.0,4000,4000,0.0,_gumbel_combine_kernel
+0.0,3776,1,3776.0,3776.0,3776,3776,0.0,_prepare_prefill_inputs_kernel
+0.0,3296,1,3296.0,3296.0,3296,3296,0.0,"void at::native::vectorized_elementwise_kernel<(int)2, at::native::FillFunctor<long>, std::array<char *, (unsigned long)1>>(int, T2, T3)"
+0.0,2112,1,2112.0,2112.0,2112,2112,0.0,"void <unnamed>::elementwise_kernel_with_index<int, at::native::arange_cuda_out(const c10::Scalar &, const c10::Scalar &, const c10::Scalar &, at::Tensor &)::[lambda() (instance 1)]::operator ()() const::[lambda() (instance 3)]::operator ()() const::[lambda(long) (instance 1)]>(T1, T2, function_traits<T2>::result_type *)"
+

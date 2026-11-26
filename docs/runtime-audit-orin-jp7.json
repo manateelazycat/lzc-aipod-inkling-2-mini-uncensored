@@ -1,0 +1,112 @@
+{
+  "schema": "model-host.runtime-audit.v1",
+  "passed": true,
+  "archive": "inkling-2-mini-uncensored-orin-jp7-0.1.0.tar.gz",
+  "size": 8681585459,
+  "sha256": "901447f61b36136835512408835469cf9c7e55bccd07af4528a6a71ef398c1fc",
+  "images": [
+    {
+      "repoTags": [
+        "local/inkling-2-mini-uncensored-orin-jp7:0.1.0"
+      ],
+      "configId": "sha256:a7cd89dde0d38bdf7343002709048217f740793fd8689b31081d91160e0abb59",
+      "architecture": "arm64",
+      "os": "linux",
+      "diffIds": [
+        "sha256:6d5346e5aba9105d0826da1e768212ca627ae4b57b686adf8330b9959dc7545b"
+      ]
+    }
+  ],
+  "layers": [
+    {
+      "name": "blobs/sha256/a4ab03a4751a2e163de0c20f38373e3a78d6786d012c3139bdbfc63f5c96401f",
+      "fileCount": 98418,
+      "fileBytes": 19498767801,
+      "largestFiles": [
+        {
+          "path": "./opt/venv/lib/python3.10/site-packages/vllm/vllm_flash_attn/_vllm_fa3_C.abi3.so",
+          "size": 937977224
+        },
+        {
+          "path": "./opt/venv/lib/python3.10/site-packages/triton/_C/libtriton.so",
+          "size": 715129464
+        },
+        {
+          "path": "./usr/lib/aarch64-linux-gnu/libcudnn_engines_precompiled.so.9.3.0",
+          "size": 510107616
+        },
+        {
+          "path": "./usr/local/cuda-12.6/targets/aarch64-linux/lib/libcublasLt.so.12",
+          "size": 369476096
+        },
+        {
+          "path": "./usr/local/cuda-12.6/targets/aarch64-linux/lib/libcusparse.so.12.5.4.2",
+          "size": 319156688
+        },
+        {
+          "path": "./usr/lib/aarch64-linux-gnu/libcudnn_adv.so.9.3.0",
+          "size": 288751720
+        },
+        {
+          "path": "./usr/local/cuda-12.6/targets/aarch64-linux/lib/libcufft.so.11.3.0.4",
+          "size": 276576240
+        },
+        {
+          "path": "./usr/local/cuda-12.6/targets/aarch64-linux/lib/libcufft.so.11",
+          "size": 274160168
+        },
+        {
+          "path": "./opt/venv/lib/python3.10/site-packages/vllm/_C.abi3.so",
+          "size": 260932696
+        },
+        {
+          "path": "./usr/local/cuda-12.6/targets/aarch64-linux/lib/libnvinfer.so.10.3.0",
+          "size": 232442880
+        },
+        {
+          "path": "./opt/venv/lib/python3.10/site-packages/torch/lib/libtorch_cpu.so",
+          "size": 215707184
+        },
+        {
+          "path": "./opt/venv/lib/python3.10/site-packages/flash_attn_2_cuda.cpython-310-aarch64-linux-gnu.so",
+          "size": 210214544
+        },
+        {
+          "path": "./opt/venv/lib/python3.10/site-packages/cv2/cv2.abi3.so",
+          "size": 204757432
+        },
+        {
+          "path": "./opt/venv/lib/python3.10/site-packages/torch/lib/libtorch_cuda.so",
+          "size": 202247272
+        },
+        {
+          "path": "./opt/venv/lib/python3.10/site-packages/vllm/_moe_C.abi3.so",
+          "size": 184714200
+        }
+      ]
+    }
+  ],
+  "violations": [],
+  "injectedPayloads": {
+    "vllmOverlay": null,
+    "extensions": [],
+    "sitecustomize": null,
+    "hummingHostCudaFallback": "opt/venv/lib/python3.10/site-packages/humming/utils/cuda.py"
+  },
+  "slimSummary": {
+    "removedBytes": 0,
+    "removedCounts": {
+      "staticArchives": 0,
+      "unusedPackages": 0,
+      "buildToolsAndCaches": 1,
+      "pycacheAndTests": 0,
+      "offTargetCubins": 0,
+      "weightsRemoved": 0
+    },
+    "preservedTritonToolchain": [
+      "usr/bin/gcc + usr/lib/gcc CRT archives + Python headers",
+      "Reason: Triton/Humming cold-cache compilation of cuda_utils.so when /root/.triton starts empty; native Inkling2 CUDA extensions (conv_mix, pico12, wide12) are prebuilt .so in /opt/inkling2/ext/ requiring zero nvcc at runtime."
+    ]
+  },
+  "jitPolicy": "Offline weightless single-layer FROM scratch runtime with empty /root/.cache, /root/.triton, /root/.nv; prebuilt sm-native .so extensions in /opt/inkling2/ext/ require zero nvcc at runtime; minimal gcc + Python headers preserved solely for Triton cold-cache JIT."
+}

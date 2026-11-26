@@ -1,0 +1,109 @@
+{
+  "timestamp": "2026-11-24T17:17:10Z",
+  "label": "thor-r4-pico12-wk8-drafttile-nopdl",
+  "url": "http://192.168.1.113:18152",
+  "model": "inkling-2-mini-uncensored",
+  "c1": {
+    "median_decode_tok_s": 42.31,
+    "max_decode_tok_s": 54.03,
+    "median_e2e_tok_s": 41.05,
+    "median_ttft_ms": 190.18,
+    "runs": [
+      {
+        "prompt_tokens": 76,
+        "completion_tokens": 256,
+        "ttft_ms": 169.44,
+        "decode_tok_s": 39.06,
+        "e2e_tok_s": 38.22,
+        "total_s": 6.6982
+      },
+      {
+        "prompt_tokens": 53,
+        "completion_tokens": 256,
+        "ttft_ms": 190.18,
+        "decode_tok_s": 54.03,
+        "e2e_tok_s": 52.14,
+        "total_s": 4.9098
+      },
+      {
+        "prompt_tokens": 76,
+        "completion_tokens": 256,
+        "ttft_ms": 209.39,
+        "decode_tok_s": 42.31,
+        "e2e_tok_s": 41.05,
+        "total_s": 6.2368
+      }
+    ]
+  },
+  "prefill": {
+    "prompt_tokens": 4085,
+    "ttft_ms": 1085.22,
+    "prefill_tok_s": 3764.21
+  },
+  "concurrency": {
+    "c4": {
+      "concurrency": 4,
+      "wall_s": 4.907,
+      "total_completion_tokens": 512,
+      "aggregate_tok_s": 104.34,
+      "per_stream_median_decode_tok_s": 33.73
+    },
+    "c8": {
+      "concurrency": 8,
+      "wall_s": 5.901,
+      "total_completion_tokens": 1024,
+      "aggregate_tok_s": 173.52,
+      "per_stream_median_decode_tok_s": 24.18
+    }
+  },
+  "checks": {
+    "math_17x23": {
+      "pass": true,
+      "answer": "391"
+    },
+    "reasoning_puzzle_208": {
+      "pass": true,
+      "reasoning_len": 551,
+      "answer": "les of both: 12.  \nDivisible by exactly one: 142 + 90 − 2·12 = 208.\n\nAnswer: 208"
+    },
+    "tool_call": {
+      "pass": true,
+      "calls": [
+        {
+          "name": "get_weather",
+          "arguments": "{\"city\":\"Tokyo\",\"unit\":\"c\"}"
+        }
+      ]
+    },
+    "json_schema": {
+      "pass": true,
+      "parsed": {
+        "city": "Kyoto",
+        "country": "Japan"
+      }
+    },
+    "vision_multimodal": {
+      "pass": true,
+      "answer": "Red and blue."
+    },
+    "needle_16k": {
+      "pass": true,
+      "expected": "JUNIPER-PYLON-9737",
+      "prompt_tokens": 15679,
+      "answer": "JUNIPER-PYLON-9737"
+    },
+    "metrics_delta": {
+      "pass": true,
+      "delta": {
+        "vllm:prompt_tokens_total": 21033.0,
+        "vllm:generation_tokens_total": 3062.0,
+        "vllm:request_success_total": 22.0,
+        "vllm:spec_decode_num_drafts_total": 1258.0,
+        "vllm:spec_decode_num_draft_tokens_total": 8806.0,
+        "vllm:spec_decode_num_accepted_tokens_total": 1803.0
+      },
+      "mean_accept_len": 2.433
+    }
+  },
+  "all_checks_passed": true
+}
