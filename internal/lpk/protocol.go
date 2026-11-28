@@ -503,6 +503,7 @@ type DeploymentRecord struct {
 	Files                []ArtifactFileProgress `json:"files,omitempty"`
 	APIURL               string                 `json:"apiUrl,omitempty"`
 	Accessible           bool                   `json:"accessible"`
+	AutoStart            *bool                  `json:"autoStart,omitempty"`
 	Error                string                 `json:"error,omitempty"`
 	PiAgentConfigPath    string                 `json:"piAgentConfigPath,omitempty"`
 	PiAgentConfigReady   bool                   `json:"piAgentConfigReady,omitempty"`

@@ -1,5 +1,5 @@
 package: cloud.lazycat.aipod.inkling-2-mini-uncensored
-version: 0.3.0
+version: 0.3.1
 name: Inkling 2 Mini Uncensored
 description: Inkling-2-Mini-Uncensored 多模态循环混合专家大模型，Thor 支持 NVFP4（默认极速）/BF16 双精度选择与 1M 上下文，Orin 采用 SM87 深度优化
 author: AI Pod

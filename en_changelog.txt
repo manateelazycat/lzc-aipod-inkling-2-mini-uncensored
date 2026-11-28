@@ -1,0 +1,3 @@
+0.3.1 (2026-11-28)
+- Support download-and-deploy without auto-start (deployWithoutStart / autoStart=false): leave deployments in stopped state after artifact/image preparation to avoid GPU memory contention during concurrent deployments.
+

@@ -396,6 +396,7 @@ func (s *Server) handleDescriptor(w http.ResponseWriter, _ *http.Request) {
 			"selectiveProcessStop":     true,
 			"stopExistingConfirmation": true,
 			"restartStopped":           true,
+			"deployWithoutStart":       true,
 			"ociRuntimePull":           false,
 			"delete":                   true,
 			"persistentData":           true,
@@ -659,6 +660,11 @@ func (s *Server) handleRequirements(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err)
 		return
 	}
+	autoStart, err := parseAutoStartQueryParam(r)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err)
+		return
+	}
 
 	dev, target, err := s.resolveHostDeviceAndTarget(r.Context(), userID, serial)
 	if err == nil && !settings.ContextLengthExplicit {
@@ -757,6 +763,20 @@ func (s *Server) handleRequirements(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	if !autoStart {
+		resp["requiresStop"] = false
+		resp["reasons"] = []string{}
+		resp["requiresConfirmation"] = false
+		resp["blocked"] = false
+		resp["protectedProcessIds"] = []string{}
+		if assessment.totalCapacityInsufficient() {
+			resp["insufficientMemory"] = true
+			resp["resourceError"] = assessment.insufficientMemoryMessage()
+		}
+		writeJSON(w, http.StatusOK, resp)
+		return
+	}
+
 	if assessment.totalCapacityInsufficient() || assessment.memoryUnavailableWithoutModelStops() {
 		resp["insufficientMemory"] = true
 		resp["resourceError"] = assessment.insufficientMemoryMessage()
@@ -816,6 +836,7 @@ func (s *Server) handleDeployments(w http.ResponseWriter, r *http.Request) {
 			writeError(w, http.StatusBadRequest, err)
 			return
 		}
+		autoStart := effectiveAutoStartValue(req.AutoStart)
 		approvedSet := make(map[string]bool, len(req.ProtectedProcessIDs))
 		for _, pid := range req.ProtectedProcessIDs {
 			pid = strings.TrimSpace(pid)
@@ -887,6 +908,11 @@ func (s *Server) handleDeployments(w http.ResponseWriter, r *http.Request) {
 				devCtxLen = config.DefaultContextLengthForTarget(target)
 			}
 			a := assessMemoryAndProcesses(target, res, proc, devCtxLen, s.manifests)
+			if !autoStart {
+				if a.totalCapacityInsufficient() {
+					capacityErrors = append(capacityErrors, fmt.Sprintf("%s：%s", host.Name, a.insufficientMemoryMessage()))
+				}
+			} else {
 			if a.memoryUnavailableWithoutModelStops() {
 				capacityErrors = append(capacityErrors, fmt.Sprintf("%s：%s", host.Name, a.insufficientMemoryMessage()))
 			}
@@ -905,6 +931,7 @@ func (s *Server) handleDeployments(w http.ResponseWriter, r *http.Request) {
 				for _, rsn := range a.ExistingStopReasons {
 					stopReasons = append(stopReasons, fmt.Sprintf("%s：%s", host.Name, rsn))
 				}
+			}
 			}
 			checked = append(checked, checkedDevice{host: host, target: target, contextLen: devCtxLen, assessment: a})
 		}
@@ -1014,6 +1041,7 @@ func (s *Server) handleDeployments(w http.ResponseWriter, r *http.Request) {
 				Progress:             0,
 				PhaseProgress:        0,
 				Accessible:           false,
+				AutoStart:            boolPtr(autoStart),
 				Logs:                 []DeploymentLog{{Timestamp: now, Message: "部署任务已受理，正在排队准备制品"}},
 				StopExisting:         req.StopExisting,
 				StopProtected:        req.StopProtected,
@@ -1508,6 +1536,7 @@ func (s *Server) handleStartDeployment(w http.ResponseWriter, r *http.Request, i
 	rec.StartedAt = now
 	rec.FinishedAt = time.Time{}
 	rec.StopExisting = req.StopExisting
+	rec.AutoStart = boolPtr(true)
 	rec.StopProtected = req.StopProtected
 	rec.ProtectedProcessIDs = append([]string(nil), req.ProtectedProcessIDs...)
 	rec.Logs = append(rec.Logs, DeploymentLog{Timestamp: now, Message: rec.Message})
@@ -1630,6 +1659,26 @@ func (s *Server) runDeploymentWorker(id string) {
 			return
 		}
 		s.failDeployment(id, "登记模型服务归属失败: "+err.Error())
+		return
+	}
+
+	if !effectiveAutoStartValue(recordVal.AutoStart) {
+		apiURL := fmt.Sprintf("http://%s:%d/v1", host.IP, config.DefaultAPIPort)
+		s.updateRecord(id, func(r *DeploymentRecord) {
+			now := time.Now().UTC()
+			r.Status = "stopped"
+			r.Stage = "stopped"
+			r.Message = "模型已下载部署完成（未启动）"
+			r.Progress = 100
+			r.PhaseProgress = 100
+			r.Estimated = false
+			r.APIURL = apiURL
+			r.Accessible = false
+			r.Error = ""
+			r.FinishedAt = now
+			r.ElapsedSeconds = now.Sub(r.StartedAt).Seconds()
+			r.Logs = append(r.Logs, DeploymentLog{Timestamp: now, Message: "模型权重与运行环境已就绪，保持已停止状态"})
+		})
 		return
 	}
 

@@ -24,6 +24,7 @@ type deployRequest struct {
 	Precision           string         `json:"precision"`
 	Parameters          map[string]any `json:"parameters"`
 	StopExisting        bool           `json:"stopExisting"`
+	AutoStart           *bool          `json:"autoStart,omitempty"`
 	StopProtected       bool           `json:"stopProtected"`
 	ProtectedProcessIDs []string       `json:"protectedProcessIds"`
 }
@@ -109,7 +110,7 @@ func ParseRequirementsParams(r *http.Request) (deploymentSettings, error) {
 	q := r.URL.Query()
 	for key := range q {
 		switch key {
-		case "serialNumber", "contextLength", "maxModelLen", "modelProvider", "concurrency", "precision":
+		case "serialNumber", "autoStart", "contextLength", "maxModelLen", "modelProvider", "concurrency", "precision":
 		default:
 			return deploymentSettings{}, fmt.Errorf("不支持的查询参数 %q", key)
 		}

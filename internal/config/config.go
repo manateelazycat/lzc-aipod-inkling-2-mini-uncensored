@@ -2,7 +2,7 @@ package config
 
 const (
 	PackageID            = "cloud.lazycat.aipod.inkling-2-mini-uncensored"
-	Version              = "0.3.0"
+	Version              = "0.3.1"
 	PublicServiceName    = "Inkling 2 Mini Uncensored"
 	PublicModelID        = "inkling-2-mini-uncensored"
 	DefaultServiceName   = "inkling-2-mini-uncensored"
